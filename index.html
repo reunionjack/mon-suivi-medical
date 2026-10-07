@@ -223,13 +223,13 @@
     }
 
     function sendNotification(title, body) {
-        if (swRegistration && swRegistration.active) {
-            swRegistration.active.postMessage({ type: 'SCHEDULE_NOTIF', title, body });
+        if (Notification.permission !== 'granted') return;
+        const options = { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: title, renotify: true };
+        if (swRegistration && swRegistration.showNotification) {
+            swRegistration.showNotification(title, options).catch(() => new Notification(title, options));
             return;
         }
-        if (Notification.permission === 'granted') {
-            new Notification(title, { body, icon: 'icon-192.png' });
-        }
+        new Notification(title, options);
     }
 
     function checkNotifications() {
@@ -320,12 +320,19 @@
         document.getElementById('mainUI').style.display = 'none';
         document.querySelectorAll('.admin-panel').forEach(p => p.style.display='none');
         document.getElementById('adminPanel').style.display = 'block';
+        // Remise à zéro du formulaire avant de le remplir
+        document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('act-Matin','act-Midi','act-Soir','act-Coucher','act-Crise'));
+        document.getElementById('time-Matin').value = '08:00';
+        document.getElementById('time-Midi').value = '12:00';
+        document.getElementById('time-Soir').value = '19:00';
+        document.getElementById('time-Coucher').value = '22:00';
+        document.getElementById('jours').value = 30;
         if (gid) {
             const g = meds.filter(m => m.gid === gid);
             document.getElementById('editGroupId').value = gid;
             document.getElementById('name').value = g[0].n;
             document.getElementById('startDay').value = g[0].s;
-            document.getElementById('jours').value = g[0].d;
+            if (g[0].p !== 'Crise') document.getElementById('jours').value = g[0].d;
             g.forEach(m => {
                 const b = document.querySelector(`[data-p="${m.p}"]`);
                 if (b) b.classList.add('act-'+m.p);
@@ -340,11 +347,6 @@
             document.getElementById('name').value = "";
             document.getElementById('startDay').value = curD.toLocaleDateString('en-CA');
             document.getElementById('classicFields').style.display = 'block';
-            document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('act-Matin','act-Midi','act-Soir','act-Coucher','act-Crise'));
-            document.getElementById('time-Matin').value = '08:00';
-            document.getElementById('time-Midi').value = '12:00';
-            document.getElementById('time-Soir').value = '19:00';
-            document.getElementById('time-Coucher').value = '22:00';
         }
     }
 
@@ -352,6 +354,8 @@
         const name = document.getElementById('name').value;
         const selected = Array.from(document.querySelectorAll('.p-btn[class*="act-"]')).map(b => b.dataset.p);
         if (!name || selected.length === 0) return alert("Nom et moment requis.");
+        const joursVal = parseInt(document.getElementById('jours').value);
+        if (!selected.includes('Crise') && (!joursVal || joursVal < 1)) return alert("Indique une durée d'au moins 1 jour.");
 
         const timeRanges = {
             'Matin':   { min: '00:00', max: '11:59' },
