@@ -52,6 +52,7 @@
         .date-nav button { background: #334155; border: none; color: #38bdf8; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; }
         .admin-panel { display: none; background: var(--c); padding: 20px; border-radius: 12px; border: 2px solid var(--p); margin-bottom: 15px; }
         input { width: 100%; padding: 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; margin-top: 5px; }
+        select { width: 100%; padding: 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; margin-top: 5px; font-size: 1rem; }
         .period-selector { display: flex; gap: 5px; margin-top: 10px; }
         .p-btn { flex: 1; padding: 10px 2px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: white; font-size: 0.65rem; }
         .act-Matin { background: var(--gold) !important; color: #000 !important; font-weight: bold; }
@@ -59,7 +60,7 @@
         .act-Soir { background: #f97316 !important; color: #fff !important; font-weight: bold; }
         .act-Coucher { background: #6366f1 !important; color: #fff !important; font-weight: bold; }
         .act-Crise { background: var(--warn) !important; color: #fff !important; font-weight: bold; }
-        .days-left { background: var(--p); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; margin-left: 8px; }
+        .days-left { display: inline-block; white-space: nowrap; background: var(--p); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; margin-left: 8px; }
         .order-btn { background: #475569; border: none; color: white; padding: 8px 12px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; margin-left: 4px; font-weight: bold; min-width: 40px; transition: all 0.2s; }
         .order-btn:active { background: var(--p); transform: scale(0.95); }
 
@@ -76,18 +77,18 @@
             <img src="Logo3.png" alt="Logo" class="header-logo" onerror="this.style.display='none'">
         </div>
         <div class="header-center">
-            <h1 class="app-title">Suivi de mes ordonnances</h1>
+            <h1 class="app-title" data-i18n="title">Suivi de mes ordonnances</h1>
         </div>
         <div class="header-right">
             <button id="notifBtn" class="btn-notif" onclick="toggleNotifications()">🔔</button>
-            <button class="btn-reset" onclick="if(confirm('Tout effacer ?')){localStorage.clear();location.reload();}">RESET</button>
+            <button class="btn-reset" onclick="resetAll()">RESET</button>
         </div>
     </div>
 
     <div class="action-bar">
-        <button class="btn-top bg-blue" onclick="openForm()"><span>➕ Ajouter</span></button>
-        <button class="btn-top bg-red" onclick="showCrisePanel()"><span>🚨 Crise</span></button>
-        <button class="btn-top bg-gray" onclick="toggleConfig()"><span>🔧 Gérer</span></button>
+        <button class="btn-top bg-blue" onclick="openForm()"><span data-i18n="add">➕ Ajouter</span></button>
+        <button class="btn-top bg-red" onclick="showCrisePanel()"><span data-i18n="crisis">🚨 Crise</span></button>
+        <button class="btn-top bg-gray" onclick="toggleConfig()"><span data-i18n="manage">🔧 Gérer</span></button>
     </div>
 
     <div id="mainUI">
@@ -100,63 +101,150 @@
     </div>
 
     <div id="configPanel" class="admin-panel">
-        <h3 style="margin:0 0 15px 0;">🔧 Liste des traitements</h3>
+        <label for="langSelect" data-i18n="language">🌐 Langue</label>
+        <select id="langSelect" onchange="setLang(this.value)">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+        </select>
+        <h3 style="margin:20px 0 15px 0;" data-i18n="list">🔧 Liste des traitements</h3>
         <div id="configList"></div>
-        <button class="btn-top bg-gray" style="width:100%; margin-top:15px" onclick="closePanels()">FERMER</button>
+        <button class="btn-top bg-gray" style="width:100%; margin-top:15px" onclick="closePanels()" data-i18n="close">FERMER</button>
     </div>
 
     <div id="adminPanel" class="admin-panel">
         <input type="hidden" id="editGroupId">
-        <label>Nom du médicament</label><input type="text" id="name">
-        <label>Date de début</label><input type="date" id="startDay">
+        <label data-i18n="name">Nom du médicament</label><input type="text" id="name">
+        <label data-i18n="start">Date de début</label><input type="date" id="startDay">
         <div id="classicFields">
-            <label>Durée (jours)</label><input type="number" id="jours" value="30">
+            <label data-i18n="duration">Durée (jours)</label><input type="number" id="jours" value="30">
         </div>
-        <label>Moments de prise</label>
+        <label data-i18n="moments">Moments de prise</label>
         <div class="period-selector">
-            <button class="p-btn" data-p="Matin" onclick="toggleP(this)">Matin</button>
-            <button class="p-btn" data-p="Midi" onclick="toggleP(this)">Midi</button>
-            <button class="p-btn" data-p="Soir" onclick="toggleP(this)">Soir</button>
-            <button class="p-btn" data-p="Coucher" onclick="toggleP(this)">Couch.</button>
-            <button class="p-btn" data-p="Crise" onclick="toggleP(this, true)">🚨 Crise</button>
+            <button class="p-btn" data-p="Matin" onclick="toggleP(this)" data-i18n="btnMatin">Matin</button>
+            <button class="p-btn" data-p="Midi" onclick="toggleP(this)" data-i18n="btnMidi">Midi</button>
+            <button class="p-btn" data-p="Soir" onclick="toggleP(this)" data-i18n="btnSoir">Soir</button>
+            <button class="p-btn" data-p="Coucher" onclick="toggleP(this)" data-i18n="btnCoucher">Couch.</button>
+            <button class="p-btn" data-p="Crise" onclick="toggleP(this, true)" data-i18n="crisis">🚨 Crise</button>
         </div>
         
         <div style="margin-top: 15px; padding: 15px; background: #0f172a; border-radius: 8px; border: 2px solid #334155;">
-            <label style="font-weight: bold; color: var(--p); margin-bottom: 10px; display: block;">⏰ Heures de prise</label>
+            <label style="font-weight: bold; color: var(--p); margin-bottom: 10px; display: block;" data-i18n="times">⏰ Heures de prise</label>
             
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; margin: 5px 0; background: #1e293b; border-radius: 6px;" id="time-row-Matin">
-                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;">☀️ Matin :</span>
+                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;" data-i18n="rowMatin">☀️ Matin :</span>
                 <input type="time" id="time-Matin" value="08:00" min="00:00" max="11:59" style="padding: 8px; width: 120px; text-align: center;">
             </div>
             
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; margin: 5px 0; background: #1e293b; border-radius: 6px;" id="time-row-Midi">
-                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;">🕛 Midi :</span>
+                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;" data-i18n="rowMidi">🕛 Midi :</span>
                 <input type="time" id="time-Midi" value="12:00" min="12:00" max="17:59" style="padding: 8px; width: 120px; text-align: center;">
             </div>
             
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; margin: 5px 0; background: #1e293b; border-radius: 6px;" id="time-row-Soir">
-                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;">🌙 Soir :</span>
+                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;" data-i18n="rowSoir">🌙 Soir :</span>
                 <input type="time" id="time-Soir" value="19:00" min="18:00" max="23:59" style="padding: 8px; width: 120px; text-align: center;">
             </div>
             
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; margin: 5px 0; background: #1e293b; border-radius: 6px;" id="time-row-Coucher">
-                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;">🛌 Coucher :</span>
+                <span style="font-weight: 600; color: #94a3b8; min-width: 80px;" data-i18n="rowCoucher">🛌 Coucher :</span>
                 <input type="time" id="time-Coucher" value="22:00" min="19:00" max="23:59" style="padding: 8px; width: 120px; text-align: center;">
             </div>
         </div>
         
-        <button class="btn-top bg-blue" style="width:100%; height:50px; margin-top:20px; margin-bottom:10px" onclick="saveMed()">ENREGISTRER</button>
-        <button class="btn-top bg-gray" style="width:100%" onclick="closePanels()">ANNULER</button>
+        <button class="btn-top bg-blue" style="width:100%; height:50px; margin-top:20px; margin-bottom:10px" onclick="saveMed()" data-i18n="save">ENREGISTRER</button>
+        <button class="btn-top bg-gray" style="width:100%" onclick="closePanels()" data-i18n="cancel">ANNULER</button>
     </div>
 
     <div id="crisePanel" class="admin-panel" style="border-color: var(--warn);">
-        <h3 style="margin:0 0 15px 0; color:var(--warn)">🚨 Enregistrer une crise</h3>
-        <label>Date de la prise</label><input type="date" id="criseRetroDate">
+        <h3 style="margin:0 0 15px 0; color:var(--warn)" data-i18n="crisisTitle">🚨 Enregistrer une crise</h3>
+        <label data-i18n="intakeDate">Date de la prise</label><input type="date" id="criseRetroDate">
         <div id="criseChoices" style="margin-top:15px"></div>
-        <button class="btn-top bg-gray" style="width:100%; margin-top:10px; padding: 15px; font-size: 1rem;" onclick="closePanels()">❌ ANNULER</button>
+        <button class="btn-top bg-gray" style="width:100%; margin-top:10px; padding: 15px; font-size: 1rem;" onclick="closePanels()" data-i18n="cancelX">❌ ANNULER</button>
     </div>
 
 <script>
+    // ===== LANGUES =====
+    // Pour ajouter une langue : copier un bloc ci-dessous, traduire les textes,
+    // puis ajouter une <option> dans la liste "langSelect".
+    // Les moments (Matin, Midi...) restent enregistrés en français : seul l'affichage change.
+    const I18N = {
+        fr: {
+            locale: 'fr-FR', title: "Suivi de mes ordonnances", language: "🌐 Langue",
+            add: "➕ Ajouter", crisis: "🚨 Crise", manage: "🔧 Gérer", today: "Aujourd'hui",
+            list: "🔧 Liste des traitements", close: "FERMER", save: "ENREGISTRER", cancel: "ANNULER", cancelX: "❌ ANNULER", edit: "Modifier",
+            name: "Nom du médicament", start: "Date de début", duration: "Durée (jours)", moments: "Moments de prise", times: "⏰ Heures de prise",
+            btnMatin: "Matin", btnMidi: "Midi", btnSoir: "Soir", btnCoucher: "Couch.",
+            rowMatin: "☀️ Matin :", rowMidi: "🕛 Midi :", rowSoir: "🌙 Soir :", rowCoucher: "🛌 Coucher :",
+            Matin: "Matin", Midi: "Midi", Soir: "Soir", Coucher: "Coucher", Crise: "Crise",
+            crisisTitle: "🚨 Enregistrer une crise", intakeDate: "Date de la prise", intake: "🚨 Prise : {n}",
+            taken: "Pris à {t}", planned: "Prévu à {t}", left: "J-{n}", notif: "Prévu à {t} ({p}).",
+            resetAsk: "Tout effacer ?", deleteAsk: "Supprimer ?", noNotif: "Notifications non supportées.",
+            required: "Nom et moment requis.", minDay: "Indique une durée d'au moins 1 jour.",
+            badTime: "❌ ERREUR: L'heure {t} n'est pas valide pour \"{p}\".\n\nHeures autorisées pour {p}: {min} - {max}"
+        },
+        en: {
+            locale: 'en-GB', title: "My prescription tracker", language: "🌐 Language",
+            add: "➕ Add", crisis: "🚨 Flare-up", manage: "🔧 Manage", today: "Today",
+            list: "🔧 My treatments", close: "CLOSE", save: "SAVE", cancel: "CANCEL", cancelX: "❌ CANCEL", edit: "Edit",
+            name: "Medicine name", start: "Start date", duration: "Duration (days)", moments: "When to take it", times: "⏰ Intake times",
+            btnMatin: "Morning", btnMidi: "Midday", btnSoir: "Evening", btnCoucher: "Bedtime",
+            rowMatin: "☀️ Morning:", rowMidi: "🕛 Midday:", rowSoir: "🌙 Evening:", rowCoucher: "🛌 Bedtime:",
+            Matin: "Morning", Midi: "Midday", Soir: "Evening", Coucher: "Bedtime", Crise: "Flare-up",
+            crisisTitle: "🚨 Record a flare-up", intakeDate: "Date taken", intake: "🚨 Taken: {n}",
+            taken: "Taken at {t}", planned: "Due at {t}", left: "{n} d left", notif: "Due at {t} ({p}).",
+            resetAsk: "Erase everything?", deleteAsk: "Delete?", noNotif: "Notifications are not supported.",
+            required: "Name and time of day are required.", minDay: "Enter a duration of at least 1 day.",
+            badTime: "❌ ERROR: {t} is not a valid time for \"{p}\".\n\nAllowed times for {p}: {min} - {max}"
+        },
+        es: {
+            locale: 'es-ES', title: "Control de mis recetas", language: "🌐 Idioma",
+            add: "➕ Añadir", crisis: "🚨 Crisis", manage: "🔧 Gestionar", today: "Hoy",
+            list: "🔧 Lista de tratamientos", close: "CERRAR", save: "GUARDAR", cancel: "CANCELAR", cancelX: "❌ CANCELAR", edit: "Editar",
+            name: "Nombre del medicamento", start: "Fecha de inicio", duration: "Duración (días)", moments: "Momentos de la toma", times: "⏰ Horas de la toma",
+            btnMatin: "Mañana", btnMidi: "Mediodía", btnSoir: "Noche", btnCoucher: "Dormir",
+            rowMatin: "☀️ Mañana:", rowMidi: "🕛 Mediodía:", rowSoir: "🌙 Noche:", rowCoucher: "🛌 Al acostarse:",
+            Matin: "Mañana", Midi: "Mediodía", Soir: "Noche", Coucher: "Al acostarse", Crise: "Crisis",
+            crisisTitle: "🚨 Registrar una crisis", intakeDate: "Fecha de la toma", intake: "🚨 Toma: {n}",
+            taken: "Tomado a las {t}", planned: "Previsto a las {t}", left: "Quedan {n} d", notif: "Previsto a las {t} ({p}).",
+            resetAsk: "¿Borrar todo?", deleteAsk: "¿Eliminar?", noNotif: "Notificaciones no compatibles.",
+            required: "Se requiere el nombre y el momento.", minDay: "Indica una duración de al menos 1 día.",
+            badTime: "❌ ERROR: La hora {t} no es válida para \"{p}\".\n\nHoras permitidas para {p}: {min} - {max}"
+        }
+    };
+
+    // Langue choisie, sinon celle du téléphone, sinon français
+    let lang = localStorage.getItem('lang_v1') || (navigator.language || 'fr').slice(0, 2).toLowerCase();
+    if (!I18N[lang]) lang = 'fr';
+
+    function t(key, vars = {}) {
+        const text = I18N[lang][key] || I18N.fr[key] || key;
+        return text.replace(/\{(\w+)\}/g, (all, v) => v in vars ? vars[v] : all);
+    }
+
+    function applyLang() {
+        document.documentElement.lang = lang;
+        document.title = t('title');
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+        document.getElementById('langSelect').value = lang;
+    }
+
+    function setLang(value) {
+        lang = I18N[value] ? value : 'fr';
+        localStorage.setItem('lang_v1', lang);
+        applyLang();
+        render();
+        toggleConfig();
+    }
+
+    function resetAll() {
+        if (!confirm(t('resetAsk'))) return;
+        const savedLang = localStorage.getItem('lang_v1');
+        localStorage.clear();
+        if (savedLang) localStorage.setItem('lang_v1', savedLang);
+        location.reload();
+    }
+
     let swRegistration = null;
     let notifInterval = null;
     let notifLog = JSON.parse(localStorage.getItem('notif_log_v1') || "{}");
@@ -176,7 +264,7 @@
     let notifsEnabled = localStorage.getItem('notifs_active') === 'true';
 
     function toggleNotifications() {
-        if (!("Notification" in window)) return alert("Notifications non supportées.");
+        if (!("Notification" in window)) return alert(t('noNotif'));
         if (notifsEnabled) {
             notifsEnabled = false;
             localStorage.setItem('notifs_active', 'false');
@@ -244,7 +332,7 @@
             due.setHours(hours, minutes, 0, 0);
             if (now >= due) {
                 const icon = m.p==='Matin'?'☀️':m.p==='Midi'?'🕛':m.p==='Soir'?'🌙':m.p==='Coucher'?'🛌':'💊';
-                sendNotification(`${icon} ${m.n}`, `Prévu à ${medTime} (${m.p}).`);
+                sendNotification(`${icon} ${m.n}`, t('notif', {t: medTime, p: t(m.p)}));
                 notifLog[todayKey][m.id] = true;
             }
         });
@@ -303,13 +391,13 @@
         const list = document.getElementById('configList'); list.innerHTML = "";
         const groups = {}; meds.forEach(m => { if(!groups[m.gid]) groups[m.gid] = m; });
         Object.values(groups).forEach(m => {
-            list.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px; background:#1e293b; margin-bottom:8px; border-radius:10px; align-items:center; border-left:4px solid var(--p);"><span style="font-weight:bold; color:white;">${m.n}</span><div><button style="background:var(--p); color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; cursor:pointer;" onclick="openForm(${m.gid})">Modifier</button><button style="background:var(--warn); border:none; padding:8px; border-radius:8px; color:white; margin-left:5px; cursor:pointer;" onclick="deleteMed(${m.gid})">🗑️</button></div></div>`;
+            list.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px; background:#1e293b; margin-bottom:8px; border-radius:10px; align-items:center; border-left:4px solid var(--p);"><span style="font-weight:bold; color:white;">${m.n}</span><div><button style="background:var(--p); color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; cursor:pointer;" onclick="openForm(${m.gid})">${t('edit')}</button><button style="background:var(--warn); border:none; padding:8px; border-radius:8px; color:white; margin-left:5px; cursor:pointer;" onclick="deleteMed(${m.gid})">🗑️</button></div></div>`;
         });
         document.getElementById('configPanel').style.display = 'block';
     }
 
     function deleteMed(gid) {
-        if (confirm("Supprimer ?")) {
+        if (confirm(t('deleteAsk'))) {
             meds = meds.filter(m => m.gid !== gid);
             localStorage.setItem('meds_v18', JSON.stringify(meds));
             toggleConfig();
@@ -353,9 +441,9 @@
     function saveMed() {
         const name = document.getElementById('name').value;
         const selected = Array.from(document.querySelectorAll('.p-btn[class*="act-"]')).map(b => b.dataset.p);
-        if (!name || selected.length === 0) return alert("Nom et moment requis.");
+        if (!name || selected.length === 0) return alert(t('required'));
         const joursVal = parseInt(document.getElementById('jours').value);
-        if (!selected.includes('Crise') && (!joursVal || joursVal < 1)) return alert("Indique une durée d'au moins 1 jour.");
+        if (!selected.includes('Crise') && (!joursVal || joursVal < 1)) return alert(t('minDay'));
 
         const timeRanges = {
             'Matin':   { min: '00:00', max: '11:59' },
@@ -371,7 +459,7 @@
                 const inputTime = timeInput.value;
                 const range = timeRanges[p];
                 if (inputTime < range.min || inputTime > range.max) {
-                    alert(`❌ ERREUR: L'heure ${inputTime} n'est pas valide pour "${p}".\n\nHeures autorisées pour ${p}: ${range.min} - ${range.max}`);
+                    alert(t('badTime', {t: inputTime, p: t(p), min: range.min, max: range.max}));
                     return;
                 }
             }
@@ -432,7 +520,7 @@
         meds.filter(m => m.p === 'Crise').forEach(m => {
             const btn = document.createElement('button');
             btn.className = "btn-top bg-blue"; btn.style.width = "100%"; btn.style.marginBottom = "10px";
-            btn.innerText = "🚨 Prise : " + m.n;
+            btn.innerText = t('intake', {n: m.n});
             btn.onclick = () => {
                 const d = document.getElementById('criseRetroDate').value;
                 if (!hist[d]) hist[d] = {};
@@ -449,7 +537,7 @@
 
     function render() {
         const k = curD.toLocaleDateString('en-CA');
-        document.getElementById('dateDisplay').innerText = (k === new Date().toLocaleDateString('en-CA')) ? "Aujourd'hui" : curD.toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
+        document.getElementById('dateDisplay').innerText = (k === new Date().toLocaleDateString('en-CA')) ? t('today') : curD.toLocaleDateString(t('locale'), {day:'numeric', month:'short'});
         const listDiv = document.getElementById('list'); listDiv.innerHTML = "";
         meds.sort((a, b) => a.h - b.h || a.o - b.o);
         meds.forEach(m => {
@@ -460,12 +548,13 @@
             if (m.p === 'Crise' && diff < 0) return;
             const rem = m.d - diff;
             const icon = m.p==='Matin'?'☀️':m.p==='Midi'?'🕛':m.p==='Soir'?'🌙':m.p==='Coucher'?'🛌':'🚨';
-            listDiv.innerHTML += `<div class="med-card brd-${m.p.toLowerCase()} ${val ? 'completed' : ''}" onclick="handleCardClick(event, ${m.gid})"><input type="checkbox" class="chk" ${val?'checked':''} onchange="handleCheck(event, '${k}', ${m.id})"><div class="med-info"><div class="med-name-row"><div class="med-name">${m.n}</div><div class="order-buttons"><button type="button" class="order-btn" onclick="handleMove(event, ${m.id}, -1)">↑</button><button type="button" class="order-btn" onclick="handleMove(event, ${m.id}, 1)">↓</button></div></div><div class="med-meta"><span>${icon} ${m.p} • ${val ? 'Pris à ' + val : 'Prévu à ' + m.t}</span>${m.p!=='Crise'?`<span class="days-left">J-${rem}</span>`:''}</div></div></div>`;
+            listDiv.innerHTML += `<div class="med-card brd-${m.p.toLowerCase()} ${val ? 'completed' : ''}" onclick="handleCardClick(event, ${m.gid})"><input type="checkbox" class="chk" ${val?'checked':''} onchange="handleCheck(event, '${k}', ${m.id})"><div class="med-info"><div class="med-name-row"><div class="med-name">${m.n}</div><div class="order-buttons"><button type="button" class="order-btn" onclick="handleMove(event, ${m.id}, -1)">↑</button><button type="button" class="order-btn" onclick="handleMove(event, ${m.id}, 1)">↓</button></div></div><div class="med-meta"><span>${icon} ${t(m.p)} • ${val ? t('taken', {t: val}) : t('planned', {t: m.t})}</span>${m.p!=='Crise'?`<span class="days-left">${t('left', {n: rem})}</span>`:''}</div></div></div>`;
         });
         updateNotifBtn();
         setupNotificationScheduler();
     }
 
+    applyLang();
     render();
 </script>
 </body>
