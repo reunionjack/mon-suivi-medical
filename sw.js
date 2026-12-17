@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suivi-medical-v36';
+const CACHE_NAME = 'suivi-medical-v37';
 const ASSETS = [
   './',
   'index.html',
